@@ -18,3 +18,14 @@ export class UserNotFoundError extends Error {
     this.name = 'UserNotFoundError';
   }
 }
+
+/**
+ * Thrown when a resource doesn't exist or doesn't belong to the user.
+ * The controller turns this into a 404 response.
+ */
+export class NotFoundError extends Error {
+  constructor(message = 'Not found') {
+    super(message);
+    this.name = 'NotFoundError';
+  }
+}
