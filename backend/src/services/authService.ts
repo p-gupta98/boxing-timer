@@ -1,8 +1,9 @@
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
-import { createUser, findUserByEmail } from '../repositories/userRepo';
+import { createUser, findUserByEmail, findUserById } from '../repositories/userRepo';
 import { User } from '../types/user';
-import { DuplicateEmailError, InvalidCredentialsError } from '../types/errors';
+import { DuplicateEmailError, InvalidCredentialsError, UserNotFoundError } from '../types/errors';
+
 
 const SALT_ROUNDS = 10;
 
@@ -29,4 +30,10 @@ export async function login(email: string, password: string): Promise<string> {
   if (!match) throw new InvalidCredentialsError();
 
   return jwt.sign({ userId: user.id }, process.env.JWT_SECRET!, { expiresIn: process.env.JWT_EXPIRES_IN as jwt.SignOptions['expiresIn'] });
+}
+
+export async function getCurrentUser(userId: string): Promise<User> {
+  const user = await findUserById(userId);
+  if (!user) throw new UserNotFoundError();
+  return user;
 }
